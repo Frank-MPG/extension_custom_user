@@ -7,7 +7,8 @@
     if (!j || typeof j !== 'object') return;
     const id = j.id || j.userId || j._id;
     const username = j.username || j.alias || j.teamName;
-    if (id) try { localStorage.setItem('mpgcu_viewedUser', JSON.stringify({ id, username, ts: Date.now() })); } catch {}
+    const avatar = typeof j.avatarUrl === 'string' && /^https:\/\//.test(j.avatarUrl) ? j.avatarUrl : undefined;
+    if (id) try { localStorage.setItem('mpgcu_viewedUser', JSON.stringify({ id, username, avatar, ts: Date.now() })); } catch {}
   };
   const of = window.fetch;
   window.fetch = function (input, init) {

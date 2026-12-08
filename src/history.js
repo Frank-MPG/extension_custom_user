@@ -32,6 +32,9 @@ const MpgHist = (() => {
     .mpgcu-hist .av.mpp{background:#4ea1ff;color:#06162b}
     .mpgcu-hist .av.l1{background:#ffa94d;color:#2b1500}
     .mpgcu-hist .av.both{background:conic-gradient(#3ddc84 0 120deg,#4ea1ff 0 240deg,#ffa94d 0);color:#0b0f1a}
+    .mpgcu-hist .av.img{box-shadow:0 0 0 2px #161b33,0 0 0 3.5px var(--ring,#2b3361);overflow:hidden}
+    .mpgcu-hist .av.img.mpg{--ring:#3ddc84}.mpgcu-hist .av.img.mpp{--ring:#4ea1ff}.mpgcu-hist .av.img.l1{--ring:#ffa94d}.mpgcu-hist .av.img.both{--ring:#c9cff5}
+    .mpgcu-hist .av img{width:100%;height:100%;object-fit:cover;display:block}
     .mpgcu-hist .tx{flex:1;min-width:0;display:flex;flex-direction:column}
     .mpgcu-hist .nm,.mpgcu-hist .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .mpgcu-hist .nm{font-weight:600;color:#eef0ff}
@@ -68,14 +71,14 @@ const MpgHist = (() => {
       const sites = withSite(entry.sites, site); if (sites) entry.sites = sites;
       await save(entry.pinned ? h.map(e => (e === prev ? entry : e)) : [entry, ...rest]);
     },
-    // Complète l'entrée avec le userId et le username du user affiché, et dédoublonne par userId
-    async resolve(identifier, userId, username, site) {
+    // Complète l'entrée avec le userId, le username et l'avatar du user affiché, et dédoublonne par userId
+    async resolve(identifier, userId, username, site, avatar) {
       const h = await get();
       const i = h.findIndex(e => e.identifier === identifier);
       if (i < 0) return false;
       const dup = h.find((x, j) => j !== i && x.userId && x.userId === userId);
       const sites = withSite(mergeSites(h[i].sites, dup && dup.sites), site);
-      const e = { ...h[i], userId, ...(!h[i].username && dup && dup.username ? { username: dup.username } : {}), ...(username ? { username } : {}), ...(dup && dup.pinned ? { pinned: true } : {}), ...(sites ? { sites } : {}) };
+      const e = { ...h[i], userId, ...(!h[i].username && dup && dup.username ? { username: dup.username } : {}), ...(username ? { username } : {}), ...(!h[i].avatar && dup && dup.avatar ? { avatar: dup.avatar } : {}), ...(avatar ? { avatar } : {}), ...(dup && dup.pinned ? { pinned: true } : {}), ...(sites ? { sites } : {}) };
       h[i] = e;
       await save(h.filter((x, j) => j === i || !(x.userId && x.userId === userId)));
       return true;
@@ -112,6 +115,10 @@ const MpgHist = (() => {
         const av = document.createElement('span');
         av.className = 'av ' + siteClass(e); av.setAttribute('aria-hidden', 'true');
         av.textContent = ((name.match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase();
+        if (/^https:\/\//.test(e.avatar || '')) { // avatar du compte (GET /user), l'initiale reste si l'image ne charge pas
+          const img = document.createElement('img'); img.alt = ''; img.src = e.avatar;
+          img.onload = () => { av.textContent = ''; av.append(img); av.classList.add('img'); };
+        }
         const tx = document.createElement('span'); tx.className = 'tx';
         const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
         const id = e.username ? e.userId || e.identifier : e.userId !== e.identifier ? e.userId : '';

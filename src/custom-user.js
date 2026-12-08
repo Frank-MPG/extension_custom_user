@@ -212,6 +212,7 @@
       .sec{padding:14px;display:flex;flex-direction:column;gap:10px}.sec+.sec{border-top:1px solid #232a52}
       .me{display:flex;align-items:center;gap:10px}
       .meav{flex:none;width:32px;height:32px;border-radius:50%;background:#2b3361;color:#c9cff5;display:grid;place-items:center}.meav.on{background:#3ddc84;color:#06200f}
+      .meav{overflow:hidden}.meav img{width:100%;height:100%;object-fit:cover;display:block}.meav.img svg{display:none}.meav.img.on{box-shadow:0 0 0 2px #161b33,0 0 0 3.5px #3ddc84}
       .metx{display:flex;flex-direction:column;min-width:0}.who{font-weight:600;font-size:14px}.cur{color:#aab2e0;font-size:12px}
       .who,.cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .field{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;box-sizing:border-box;border-radius:10px;background:#0f1328;border:1.5px solid #2b3361;color:#aab2e0}
@@ -269,7 +270,16 @@
     const cur = currentIdentifier(), uid = currentUserId();
     root.getElementById('who').textContent = 'Connecté en tant que ' + (cur ? curUsername || uid || cur : 'toi');
     root.getElementById('cur').textContent = cur ? 'Custom user : ' + cur : 'Aucun custom user actif';
-    root.getElementById('meav').classList.toggle('on', !!cur);
+    const meav = root.getElementById('meav');
+    meav.classList.toggle('on', !!cur); meav.classList.remove('img'); meav.querySelector('img')?.remove();
+    // Avatar : celui du custom user (historique) ou le sien (dernier GET /user vu par user-capture.js)
+    let pic;
+    if (cur) pic = (await MpgHist.get()).find(x => (x.identifier === cur || (uid && x.userId === uid)) && x.avatar)?.avatar;
+    else try { pic = JSON.parse(localStorage.getItem('mpgcu_viewedUser')).avatar; } catch {}
+    if (/^https:\/\//.test(pic || '')) {
+      const img = document.createElement('img'); img.alt = ''; img.src = pic;
+      img.onload = () => { meav.append(img); meav.classList.add('img'); };
+    }
     await MpgHist.render(root.getElementById('hist'), root.getElementById('clear'), root.getElementById('hh'), {
       onApply: id => { hide(); run('apply', id); },
       onChange: renderPanel,
@@ -466,7 +476,7 @@
     sessionStorage.removeItem('mpgcu_applied');
     for (let i = 0; !IS_L1 && i < 40; i++) { // L1 : pas de capture du username (mpgId fourni par le store)
       let v; try { v = JSON.parse(localStorage.getItem('mpgcu_viewedUser')); } catch {}
-      if (v && (v.id === ids.mpgId || (appliedTs && v.ts > appliedTs))) { await MpgHist.resolve(ids.identifier, ids.mpgId || v.id, v.username, SITE); return; }
+      if (v && (v.id === ids.mpgId || (appliedTs && v.ts > appliedTs))) { await MpgHist.resolve(ids.identifier, ids.mpgId || v.id, v.username, SITE, v.avatar); return; }
       await sleep(500);
     }
     await MpgHist.resolve(ids.identifier, ids.mpgId, undefined, SITE); // au moins le userId
