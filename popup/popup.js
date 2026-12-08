@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 async function render() {
   await MpgHist.render($('hist'), $('clear'), $('hh'), { onApply: id => run('apply', id), onChange: render });
+  $('hsec').style.display = $('hh').style.display; // pas de section vide sans historique
 }
 async function run(mode, value) {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -28,8 +29,3 @@ chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
     };
   }
 })();
-
-(() => { const g = document.getElementById('gear'), o = document.querySelector('.opts');
-  let open = false; try { open = localStorage.getItem('mpgcu_gear') === '1'; } catch {}
-  const set = v => { open = v; g.classList.toggle('open', v); o.classList.toggle('open', v); try { localStorage.setItem('mpgcu_gear', v ? '1' : '0'); } catch {} };
-  set(open); g.onclick = () => set(!open); })();

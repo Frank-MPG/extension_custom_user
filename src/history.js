@@ -20,14 +20,27 @@ const MpgHist = (() => {
   const withSite = (sites, site) => (site && !(sites || []).includes(site) ? [...(sites || []), site].sort() : sites);
   const mergeSites = (a, b) => { const m = [...new Set([...(a || []), ...(b || [])])].sort(); return m.length ? m : undefined; };
 
-  // Couleur du userId selon le(s) site(s) d'utilisation — injecté dans le document / shadow root du rendu
+  // Lignes de l'historique (avatar coloré selon le(s) site(s) d'utilisation) — injecté dans le document / shadow root du rendu
   const CSS = `
-    .mpgcu-uid.mpg{color:#3ddc84}
-    .mpgcu-uid.mpp{color:#4ea1ff}
-    .mpgcu-uid.l1{color:#ffa94d}
-    .mpgcu-uid.both{background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#2bff88,#00c2ff,#7a5cff,#ff00c8,#ff004c) 0 0/200px 100% repeat-x;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mpgcu-uid-rb 3s linear infinite}
-    @keyframes mpgcu-uid-rb{to{background-position:200px 0}}
-    @media (prefers-reduced-motion: reduce){.mpgcu-uid.both{animation:none}}`;
+    .mpgcu-hist{list-style:none;padding:0;margin:0;max-height:240px;overflow:auto}
+    .mpgcu-hist li{position:relative;display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;cursor:pointer}
+    .mpgcu-hist li:hover{background:#1e2447}
+    .mpgcu-hist li.pinned+li:not(.pinned){margin-top:9px}
+    .mpgcu-hist li.pinned+li:not(.pinned)::before{content:'';position:absolute;left:6px;right:6px;top:-5px;height:1px;background:#232a52}
+    .mpgcu-hist .av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:#2b3361;color:#c9cff5}
+    .mpgcu-hist .av.mpg{background:#3ddc84;color:#06200f}
+    .mpgcu-hist .av.mpp{background:#4ea1ff;color:#06162b}
+    .mpgcu-hist .av.l1{background:#ffa94d;color:#2b1500}
+    .mpgcu-hist .av.both{background:conic-gradient(#3ddc84 0 120deg,#4ea1ff 0 240deg,#ffa94d 0);color:#0b0f1a}
+    .mpgcu-hist .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+    .mpgcu-hist .nm,.mpgcu-hist .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .mpgcu-hist .nm{font-weight:600;color:#eef0ff}
+    .mpgcu-hist .sub{font-size:12px;color:#aab2e0}
+    .mpgcu-hist button{flex:none;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#aab2e0;display:grid;place-items:center;cursor:pointer;font:16px/1 system-ui,sans-serif;opacity:0;transition:opacity .15s}
+    .mpgcu-hist li:hover button,.mpgcu-hist button:focus-visible{opacity:1}
+    .mpgcu-hist button:hover{background:#2b3361;color:#fff}
+    .mpgcu-hist li.pinned .pin{opacity:1;color:#3ddc84}
+    .mpgcu-hist li.pinned .pin svg{fill:currentColor}`;
   const ensureCss = node => {
     const root = node.getRootNode();
     const host = root.head || root; // Document → <head>, ShadowRoot → lui-même
@@ -79,14 +92,15 @@ const MpgHist = (() => {
       ensureCss(ul);
       ul.innerHTML = '';
       header.style.display = h.length ? '' : 'none';
-      const title = header.querySelector('span'); if (title) title.textContent = 'Historique' + (env === 'dev' ? ' (dev)' : '');
+      ul.classList.add('mpgcu-hist');
+      const title = header.querySelector('span'); if (title) title.textContent = 'Récents' + (env === 'dev' ? ' (dev)' : '');
       const hasUnpinned = h.some(e => !e.pinned);
       clearBtn.style.visibility = hasUnpinned ? '' : 'hidden';
-      clearBtn.textContent = 'Clear all'; clearBtn.classList.remove('confirm');
+      clearBtn.textContent = 'Tout effacer'; clearBtn.classList.remove('confirm');
       clearBtn.onclick = async () => {
         if (!clearBtn.classList.contains('confirm')) {
           clearBtn.classList.add('confirm'); clearBtn.textContent = 'Confirmer ?';
-          setTimeout(() => { clearBtn.classList.remove('confirm'); clearBtn.textContent = 'Clear all'; }, 3000);
+          setTimeout(() => { clearBtn.classList.remove('confirm'); clearBtn.textContent = 'Tout effacer'; }, 3000);
           return;
         }
         await api.clear(); onChange();
@@ -94,21 +108,28 @@ const MpgHist = (() => {
       h.forEach(e => {
         const li = document.createElement('li');
         if (e.pinned) li.className = 'pinned';
-        const sp = document.createElement('span');
-        const uid = document.createElement('span');
-        uid.className = 'mpgcu-uid ' + siteClass(e);
-        uid.textContent = e.userId || e.identifier;
-        sp.append(uid, e.username ? ' - ' + e.username : '');
-        sp.title = e.identifier + (siteClass(e) ? ' — ' + siteTitle(e) : '');
-        sp.onclick = () => onApply(e.identifier);
-        const pin = document.createElement('i');
-        pin.className = 'pin'; pin.innerHTML = PIN_SVG;
-        pin.title = e.pinned ? 'Désépingler' : 'Épingler (gardé au « Clear all »)';
+        const name = e.username || e.identifier;
+        const av = document.createElement('span');
+        av.className = 'av ' + siteClass(e); av.setAttribute('aria-hidden', 'true');
+        av.textContent = ((name.match(/[\p{L}\p{N}]/u) || ['?'])[0]).toUpperCase();
+        const tx = document.createElement('span'); tx.className = 'tx';
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
+        const id = e.username ? e.userId || e.identifier : e.userId !== e.identifier ? e.userId : '';
+        const sites = (e.sites || []).map(s => SITE_NAMES[s] || s).join(' + ');
+        const sub = document.createElement('span'); sub.className = 'sub'; sub.textContent = [id, sites].filter(Boolean).join(' · ');
+        tx.append(nm, sub);
+        li.title = e.identifier + (siteClass(e) ? ' — ' + siteTitle(e) : '');
+        li.onclick = () => onApply(e.identifier);
+        const pin = document.createElement('button');
+        pin.type = 'button'; pin.className = 'pin'; pin.innerHTML = PIN_SVG;
+        pin.title = e.pinned ? 'Désépingler' : 'Épingler (gardé au « Tout effacer »)';
+        pin.setAttribute('aria-label', (e.pinned ? 'Désépingler ' : 'Épingler ') + name);
         pin.onclick = async ev => { ev.stopPropagation(); await api.togglePin(e.identifier); onChange(); };
-        const x = document.createElement('b');
-        x.textContent = '×'; x.title = 'Retirer';
+        const x = document.createElement('button');
+        x.type = 'button'; x.textContent = '×'; x.title = 'Retirer';
+        x.setAttribute('aria-label', 'Retirer ' + name);
         x.onclick = async ev => { ev.stopPropagation(); await api.remove(e.identifier); onChange(); };
-        li.append(sp, pin, x); ul.append(li);
+        li.append(av, tx, pin, x); ul.append(li);
       });
     },
   };

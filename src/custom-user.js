@@ -206,47 +206,55 @@
     host = document.createElement('div');
     host.style.cssText = 'position:fixed;z-index:2147483647;display:none';
     root = host.attachShadow({ mode: 'open' });
+    // Design « Vestiaire » (Claude Design, proposition A) : indigo assorti au header MPG
     root.innerHTML = `<style>
-      .p{width:290px;padding:12px;background:#0f1a14;color:#e8f2ec;border-radius:10px;box-shadow:0 8px 28px #0008;font:13px system-ui,sans-serif}
-      input[type=text]{width:100%;box-sizing:border-box;padding:8px;border-radius:6px;border:1px solid #2e4a3a;background:#17261d;color:inherit;outline:none}
-      .row{display:flex;gap:6px;margin-top:8px}
-      button{flex:1;padding:7px;border:0;border-radius:6px;cursor:pointer;font-weight:600}
-      .a{background:#3ddc84;color:#06200f}.r{background:#2e4a3a;color:#e8f2ec}
-      .opts{margin-top:8px;padding-top:8px;border-top:1px solid #2e4a3a;display:flex;flex-direction:column;gap:4px}
-      .gear{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;padding:6px 8px;background:transparent;color:#9fbcaa;border:1px solid #2e4a3a;border-radius:6px;cursor:pointer;font:600 12px system-ui,sans-serif}.gear:hover{background:#17261d;color:#e8f2ec}.gear .chev{transition:transform .2s}.gear.open .chev{transform:rotate(180deg)}.opts:not(.open){display:none}.opts{border-top:0!important;padding:8px 2px 0!important;margin-top:0!important}
-      .opts label{display:flex;gap:6px;align-items:center;color:#9fbcaa;cursor:pointer}
-      .opts input{width:auto;margin:0}
-      .hh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#7fa08c;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-      .hh a{cursor:pointer;color:#9fbcaa;text-transform:none;letter-spacing:0;font-size:12px}.hh a:hover{color:#ff8a8a}.hh a.confirm{color:#ff6b6b;font-weight:600}
-      ul:empty{display:none}
-      .cur{margin-top:8px;color:#9fbcaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      ul{list-style:none;padding:0;margin:8px 0 0;max-height:220px;overflow:auto}
-      li{display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:5px;cursor:pointer}
-      li:hover{background:#17261d}li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      li b{color:#7fa08c;font-weight:400;padding:0 4px}
-      li .pin{display:flex;align-items:center;color:#7fa08c;opacity:0;cursor:pointer;padding:0 2px;transition:opacity .15s,color .15s} li:hover .pin{opacity:.8} li .pin:hover{color:#e8f2ec;opacity:1} li.pinned .pin{opacity:1;color:#3ddc84} li.pinned .pin svg{fill:#3ddc84} li.pinned + li:not(.pinned){border-top:1px solid #2e4a3a;margin-top:4px;padding-top:9px}
+      .p{width:320px;box-sizing:border-box;background:#161b33;border:1px solid #2b3361;border-radius:16px;box-shadow:0 16px 40px #0008;color:#eef0ff;font:13px system-ui,sans-serif;overflow:hidden}
+      .sec{padding:14px;display:flex;flex-direction:column;gap:10px}.sec+.sec{border-top:1px solid #232a52}
+      .me{display:flex;align-items:center;gap:10px}
+      .meav{flex:none;width:32px;height:32px;border-radius:50%;background:#2b3361;color:#c9cff5;display:grid;place-items:center}.meav.on{background:#3ddc84;color:#06200f}
+      .metx{display:flex;flex-direction:column;min-width:0}.who{font-weight:600;font-size:14px}.cur{color:#aab2e0;font-size:12px}
+      .who,.cur{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .field{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;box-sizing:border-box;border-radius:10px;background:#0f1328;border:1.5px solid #2b3361;color:#aab2e0}
+      .field:focus-within{border-color:#4a55e0}
+      .field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eef0ff;font:14px system-ui,sans-serif;padding:0}
+      .field input::placeholder{color:#7e87b5}
+      kbd{padding:2px 6px;border-radius:5px;border:1px solid #3a4378;font:11px system-ui,sans-serif}
+      .row{display:flex;gap:8px}
+      .row button{height:44px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+      .a{flex:1;border:0;background:#3ddc84;color:#06200f;font:700 14px system-ui,sans-serif}.a:hover{background:#5fe69c}
+      .r{flex:none;width:44px;border:1px solid #2b3361;background:transparent;color:#aab2e0}.r:hover{background:#1e2447;color:#fff}
+      button:focus-visible,input.sw:focus-visible{outline:2px solid #4a55e0;outline-offset:2px}
+      #hsec{padding:10px 8px 8px;gap:6px}
+      .hh{display:flex;justify-content:space-between;align-items:center;padding:0 6px;color:#aab2e0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+      .lnk{border:0;background:none;padding:0;cursor:pointer;color:#aab2e0;font:500 12px system-ui,sans-serif}.lnk:hover{color:#ff8a8a}.lnk.confirm{color:#ff6b6b;font-weight:600}
+      .opts{gap:8px;color:#c9cff5;font-size:12px}
+      .opts label{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+      input.sw{appearance:none;flex:none;width:30px;height:18px;margin:0;border-radius:9px;background:#3a4378;position:relative;cursor:pointer;transition:background .15s}
+      input.sw::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#c9cff5;transition:transform .15s}
+      input.sw:checked{background:#3ddc84}input.sw:checked::after{transform:translateX(12px);background:#fff}
     </style>
     <div class="p">
-      <input type="text" id="q" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="userId / shortId / email  (Entrée)">
-      <div class="row"><button class="a" id="apply">Apply custom user</button><button class="r" id="reset">Reset</button></div>
-      <div class="cur" id="cur"></div>
-      <div class="hh" id="hh"><span>Historique</span><a id="clear">Clear all</a></div>
-      <ul id="hist"></ul>
-      <button class="gear" id="gear" type="button"><span>⚙ Réglages</span><span class="chev">▾</span></button>
-      <div class="opts">
-        <label><input type="checkbox" id="optRainbow"> Effet arc-en-ciel quand actif</label>
-        <label><input type="checkbox" id="optBanner"> Bandeau rouge « Connecté avec »</label>
-        <label><input type="checkbox" id="optDesktop"> Toujours la version Bureau (recharge)</label>
+      <div class="sec">
+        <div class="me"><span class="meav" id="meav" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg></span>
+          <div class="metx"><span class="who" id="who"></span><span class="cur" id="cur"></span></div></div>
+        <label class="field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="q" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="userId, shortId ou email" aria-label="userId, shortId ou email"><kbd>Entrée</kbd></label>
+        <div class="row">
+          <button type="button" class="a" id="apply"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Swap</button>
+          <button type="button" class="r" id="reset" title="Revenir à moi" aria-label="Revenir à moi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+        </div>
+      </div>
+      <div class="sec" id="hsec"><div class="hh" id="hh"><span>Récents</span><button type="button" class="lnk" id="clear">Tout effacer</button></div><ul id="hist"></ul></div>
+      <div class="sec opts">
+        <label>Arc-en-ciel quand actif<input type="checkbox" class="sw" id="optRainbow"></label>
+        <label>Bandeau « Connecté avec »<input type="checkbox" class="sw" id="optBanner"></label>
+        <label>Toujours la version Bureau (recharge)<input type="checkbox" class="sw" id="optDesktop"></label>
       </div>
     </div>`;
     const $ = id => root.getElementById(id);
     $('optRainbow').onchange = e => setSetting('rainbow', e.target.checked);
     $('optBanner').onchange = e => setSetting('banner', e.target.checked);
     $('optDesktop').onchange = e => setSetting('forceDesktop', e.target.checked);
-    (() => { const g = root.getElementById('gear'), o = root.querySelector('.opts');
-  let open = false; try { open = localStorage.getItem('mpgcu_gear') === '1'; } catch {}
-  const set = v => { open = v; g.classList.toggle('open', v); o.classList.toggle('open', v); try { localStorage.setItem('mpgcu_gear', v ? '1' : '0'); } catch {} };
-  set(open); g.onclick = () => set(!open); })();
     $('apply').onclick = () => { hide(); run('apply', $('q').value); };
     $('reset').onclick = () => { hide(); run('reset'); };
     $('q').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { hide(); run('apply', $('q').value); } if (e.key === 'Escape') hide(); });
@@ -258,12 +266,15 @@
     root.getElementById('optRainbow').checked = settings.rainbow;
     root.getElementById('optBanner').checked = settings.banner;
     root.getElementById('optDesktop').checked = settings.forceDesktop;
-    const cur = currentIdentifier();
-    root.getElementById('cur').textContent = cur ? 'Actif : ' + cur : 'Aucun custom user actif';
+    const cur = currentIdentifier(), uid = currentUserId();
+    root.getElementById('who').textContent = 'Connecté en tant que ' + (cur ? curUsername || uid || cur : 'toi');
+    root.getElementById('cur').textContent = cur ? 'Custom user : ' + cur : 'Aucun custom user actif';
+    root.getElementById('meav').classList.toggle('on', !!cur);
     await MpgHist.render(root.getElementById('hist'), root.getElementById('clear'), root.getElementById('hh'), {
       onApply: id => { hide(); run('apply', id); },
       onChange: renderPanel,
     });
+    root.getElementById('hsec').style.display = root.getElementById('hh').style.display; // pas de section vide sans historique
   }
   function hide() { if (host) host.style.display = 'none'; document.getElementById(ID)?.classList.remove('mpgcu-on'); }
   async function toggle(anchor) {
@@ -271,7 +282,7 @@
     if (host.style.display === 'block') return hide();
     const r = anchor.getBoundingClientRect();
     host.style.top = (r.bottom + 6) + 'px';
-    host.style.left = Math.max(8, Math.min(r.left, innerWidth - 300)) + 'px';
+    host.style.left = Math.max(8, Math.min(r.left, innerWidth - 330)) + 'px';
     host.style.display = 'block';
     anchor.classList.add('mpgcu-on');
     await renderPanel();
