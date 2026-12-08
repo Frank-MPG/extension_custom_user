@@ -227,7 +227,7 @@
       li .pin{display:flex;align-items:center;color:#7fa08c;opacity:0;cursor:pointer;padding:0 2px;transition:opacity .15s,color .15s} li:hover .pin{opacity:.8} li .pin:hover{color:#e8f2ec;opacity:1} li.pinned .pin{opacity:1;color:#3ddc84} li.pinned .pin svg{fill:#3ddc84} li.pinned + li:not(.pinned){border-top:1px solid #2e4a3a;margin-top:4px;padding-top:9px}
     </style>
     <div class="p">
-      <input type="text" id="q" placeholder="userId / shortId / email  (Entrée)">
+      <input type="text" id="q" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" placeholder="userId / shortId / email  (Entrée)">
       <div class="row"><button class="a" id="apply">Apply custom user</button><button class="r" id="reset">Reset</button></div>
       <div class="cur" id="cur"></div>
       <div class="hh" id="hh"><span>Historique</span><a id="clear">Clear all</a></div>
